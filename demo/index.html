@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northfork Heating & Air — AI Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f2a3d; --navy2:#16384f; --orange:#f26b1d; --orange2:#ff8a3d;
+    --ice:#e8f3f8; --ink:#14212b; --muted:#5b6b77; --line:#dbe5eb; --ok:#1f9d63;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+  h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif;line-height:1.1}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  .demo-strip{background:#111;color:#cfd8de;font-size:12px;text-align:center;padding:6px 12px}
+  .demo-strip b{color:#fff}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:19px}
+  .logo svg{flex:none}
+  .call-btn .short{display:none}
+  .call-btn{background:var(--orange);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+
+  .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#1e4a66 100%);color:#fff;padding:56px 0 72px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-120px;top:-80px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.35),transparent 65%)}
+  .badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px;margin-bottom:18px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.25)}
+  .hero h1{font-size:clamp(34px,6vw,58px);font-weight:800;max-width:640px}
+  .hero h1 span{color:var(--orange2)}
+  .hero p{font-size:18px;color:#c8d9e3;max-width:540px;margin:18px 0 28px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+  .btn{border:0;cursor:pointer;font:600 16px Inter;padding:14px 22px;border-radius:12px}
+  .btn-primary{background:var(--orange);color:#fff}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+  .trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;font-size:14px;color:#c8d9e3}
+  .trust b{color:#fff;font-size:20px;display:block;font-family:"Bricolage Grotesque"}
+
+  section{padding:64px 0}
+  .eyebrow{color:var(--orange);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  section h2{font-size:clamp(28px,4vw,38px);margin:8px 0 28px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff}
+  .card .ic{width:44px;height:44px;border-radius:12px;background:var(--ice);display:grid;place-items:center;margin-bottom:14px}
+  .card h3{font-size:19px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px}
+  .price{margin-top:12px;font-weight:600;color:var(--navy)}
+
+  .how{background:var(--ice)}
+  .how-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .how ol{list-style:none;counter-reset:s}
+  .how li{counter-increment:s;padding:0 0 18px 48px;position:relative}
+  .how li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+  .how li b{display:block}
+  .how li span{color:var(--muted);font-size:15px}
+
+  .phone{width:280px;margin:0 auto;background:#0b0f12;border-radius:38px;padding:12px;box-shadow:0 30px 60px rgba(15,42,61,.25)}
+  .screen{background:#f4f6f8;border-radius:28px;height:500px;overflow:hidden;display:flex;flex-direction:column}
+  .scr-top{background:#fff;padding:14px;text-align:center;border-bottom:1px solid #e5e9ec;font-size:13px}
+  .scr-top b{display:block;font-size:15px}
+  .scr-body{flex:1;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .sms{max-width:85%;padding:9px 12px;border-radius:16px;font-size:13px;opacity:0;transform:translateY(8px);transition:.35s}
+  .sms.show{opacity:1;transform:none}
+  .sms.in{background:#e3e7ea;align-self:flex-start;border-bottom-left-radius:4px}
+  .sms.out{background:#2f80ed;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .sys{align-self:center;font-size:11px;color:#8996a0;opacity:0;transition:.35s}
+  .sys.show{opacity:1}
+  .missed{align-self:center;background:#fff;border:1px solid #f2c6c6;color:#c0392b;font-size:12px;padding:6px 10px;border-radius:10px;opacity:0;transition:.35s}
+  .missed.show{opacity:1}
+  .sim-btn{display:block;margin:18px auto 0}
+
+  .reviews .card p{color:var(--ink)}
+  .stars{color:#f5a623;letter-spacing:2px;margin-bottom:8px}
+  .who{margin-top:10px;font-size:14px;color:var(--muted)}
+
+  .areas{display:flex;flex-wrap:wrap;gap:8px}
+  .areas span{background:var(--ice);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500}
+
+  .bookings{margin-top:28px;display:none}
+  .bookings.show{display:block}
+  .bk{border:1px solid #bfe5d1;background:#f1fbf6;border-radius:14px;padding:14px 16px;margin-top:10px;font-size:14px}
+  .bk b{color:var(--ok)}
+
+  footer{background:var(--navy);color:#a9bdc9;padding:36px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  footer b{color:#fff}
+
+  /* chat */
+  .chat-fab{position:fixed;right:18px;bottom:18px;z-index:50;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:14px 18px 14px 14px;display:flex;align-items:center;gap:10px;font:600 15px Inter;cursor:pointer;box-shadow:0 10px 30px rgba(242,107,29,.45)}
+  .chat-fab .pulse{width:10px;height:10px;border-radius:50%;background:#fff;animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+  .chat{position:fixed;right:18px;bottom:18px;z-index:60;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100vh - 36px));background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
+  .chat.open{display:flex}
+  .chat-head{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-weight:700;flex:none}
+  .chat-head small{display:block;color:#9fd8bb;font-size:12px}
+  .chat-head .x{margin-left:auto;background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+  .msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f6f8fa}
+  .m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14.5px;white-space:pre-wrap;word-wrap:break-word}
+  .m.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+  .m.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .m.confirm{background:#f1fbf6;border:1px solid #bfe5d1;align-self:stretch;max-width:100%}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;background:#f6f8fa}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font:500 13px Inter;cursor:pointer;color:var(--navy)}
+  .chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+  .chat input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font:15px Inter;outline:none}
+  .chat input:focus{border-color:var(--orange)}
+  .chat form button{background:var(--orange);color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:600;cursor:pointer}
+  .typing{display:inline-flex;gap:4px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9aa8b2;animation:t 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes t{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .mode{font-size:11px;color:var(--muted);text-align:center;padding:4px 0 0;background:#f6f8fa}
+
+  @media (max-width:760px){
+    .how-grid{grid-template-columns:1fr}
+    .call-btn .num{display:none}
+    .call-btn .short{display:inline}
+    .hero{padding:40px 0 56px}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-strip"><b>Demo website</b> · Northfork Heating &amp; Air is a sample business made up to show what AI automation can do for you</div>
+
+<header>
+  <div class="wrap">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="#f26b1d"/><path d="M8 19 15 9l7 10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 22h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+      Northfork Heating &amp; Air
+    </div>
+    <a class="call-btn" href="#" onclick="openChat();return false;">📞 <span class="num">(479) 555-0142</span><span class="short"> Call</span></a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span> Booking appointments 24/7, even at 2 a.m.</div>
+    <h1>Heating &amp; cooling repair across <span>Northwest Arkansas</span></h1>
+    <p>Same-day service in Fayetteville, Springdale, Rogers and Bentonville. Upfront pricing, and a real technician at your door.</p>
+    <div class="cta-row">
+      <button class="btn btn-primary" onclick="openChat('I need to book a service visit')">Book service now</button>
+      <button class="btn btn-ghost" onclick="openChat()">Chat with us</button>
+    </div>
+    <div class="trust">
+      <div><b>4.9★</b>Google rating</div>
+      <div><b>Same day</b>repair service</div>
+      <div><b>24/7</b>emergency line</div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">What we do</div>
+    <h2>Services</h2>
+    <div class="grid">
+      <div class="card"><div class="ic">❄️</div><h3>AC Repair</h3><p>Not cooling, strange noises, leaking water, or won't turn on.</p><div class="price">Diagnostic $89 (credited to repair)</div></div>
+      <div class="card"><div class="ic">🔥</div><h3>Furnace &amp; Heat Pump</h3><p>No heat, short cycling, pilot or ignition problems.</p><div class="price">Diagnostic $89 (credited to repair)</div></div>
+      <div class="card"><div class="ic">🛠️</div><h3>Tune-Ups</h3><p>Seasonal maintenance that prevents breakdowns and lowers your bill.</p><div class="price">$79 per system</div></div>
+      <div class="card"><div class="ic">🏠</div><h3>New Systems</h3><p>Free in-home estimates on new AC, furnace and heat pump installs.</p><div class="price">Free estimate · financing available</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap how-grid">
+    <div>
+      <div class="eyebrow">Never miss a customer</div>
+      <h2>Busy on a job? We text you back in seconds.</h2>
+      <ol>
+        <li><b>You call and we can't pick up</b><span>Our techs are often on a roof or in an attic.</span></li>
+        <li><b>You get a text right away</b><span>The AI assistant replies within seconds of the missed call.</span></li>
+        <li><b>It books you in</b><span>It finds out what's wrong and schedules the visit. No voicemail tag.</span></li>
+      </ol>
+      <button class="btn btn-primary sim-btn" style="margin-left:0" onclick="runSim()">▶ See it happen</button>
+    </div>
+    <div class="phone">
+      <div class="screen">
+        <div class="scr-top"><b>Northfork Heating &amp; Air</b>(479) 555-0142</div>
+        <div class="scr-body" id="sim"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews">
+  <div class="wrap">
+    <div class="eyebrow">Sample reviews</div>
+    <h2>What a 4.9★ business looks like</h2>
+    <div class="grid">
+      <div class="card"><div class="stars">★★★★★</div><p>"Called on a Sunday when our AC died. Got a text back right away and a tech was here Monday at 8."</p><div class="who">Example review</div></div>
+      <div class="card"><div class="stars">★★★★★</div><p>"Booked through the chat on their website at midnight. Super easy, fair price."</p><div class="who">Example review</div></div>
+      <div class="card"><div class="stars">★★★★★</div><p>"They sent a reminder the day before and a quick review link after. Professional all around."</p><div class="who">Example review</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Service area</div>
+    <h2>Proudly serving NWA</h2>
+    <div class="areas"><span>Fayetteville</span><span>Springdale</span><span>Rogers</span><span>Bentonville</span><span>Farmington</span><span>Prairie Grove</span><span>Lowell</span><span>Johnson</span><span>Elkins</span></div>
+    <div class="bookings" id="bookings">
+      <div class="eyebrow" style="margin-top:28px">Booked by the AI assistant during this demo</div>
+      <div id="bkList"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>Northfork Heating &amp; Air</b><br>Mon–Fri 7am–6pm · Sat 8am–2pm<br>24/7 emergency service</div>
+    <div>Sample business · demo phone (479) 555-0142<br>Website + AI assistant demo</div>
+  </div>
+</footer>
+
+<button class="chat-fab" id="fab" onclick="openChat()"><span class="pulse"></span>Questions? Chat now</button>
+
+<div class="chat" id="chat">
+  <div class="chat-head">
+    <div class="avatar">N</div>
+    <div><b>Northfork Assistant</b><small>● Online now · replies instantly</small></div>
+    <button class="x" onclick="closeChat()" aria-label="Close">×</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="chips" id="chips"></div>
+  <div class="mode" id="mode"></div>
+  <form id="f">
+    <input id="inp" placeholder="Type a message…" autocomplete="off">
+    <button>Send</button>
+  </form>
+</div>
+
+<script>
+const BIZ = `Business: Northfork Heating & Air (a sample HVAC company used for a demo), Northwest Arkansas.
+Phone: (479) 555-0142.
+Hours: Mon–Fri 7am–6pm, Sat 8am–2pm, 24/7 emergency service (after-hours emergency fee $75).
+Service area: Fayetteville, Springdale, Rogers, Bentonville, Farmington, Prairie Grove, Lowell, Johnson, Elkins.
+Services & prices: AC repair and furnace/heat pump repair: $89 diagnostic, credited toward the repair. Tune-up: $79 per system. New system installs: free in-home estimate, financing available. Same-day service usually available if booked before noon.
+Warranty: 1 year parts and labor on repairs.`;
+
+const SYS = `You are the friendly website assistant for an HVAC company. Use ONLY these facts:
+${BIZ}
+Rules:
+- Keep every reply to 1–3 short sentences, warm and casual, like a helpful office manager texting.
+- Your goal is to book a service visit. When someone has a problem, ask what's going on, then collect: name, phone number, address or town, and preferred day/time. Ask for one or two things at a time.
+- If they mention no heat in freezing weather, no AC in extreme heat, gas smell, or water leaking, treat it as urgent and offer the soonest emergency slot. For a gas smell, tell them to leave the house and call the gas company first.
+- Once you have name, phone, town/address, issue and preferred time, call the book_appointment tool, then confirm in one sentence.
+- Never invent prices, discounts or facts not listed. If asked something you don't know, offer to have a technician call them back.
+- No markdown, no lists.`;
+
+let history = [];
+let sample = null, aiReady = false, aiFailed = false;
+const $ = id => document.getElementById(id);
+
+(async () => {
+  try { sample = await window.claude?.use?.("sample"); } catch(e) { sample = null; }
+  aiReady = !!sample;
+  setMode();
+})();
+function setMode(){
+  $("mode").textContent = (aiReady && !aiFailed) ? "Powered by AI" : "Demo assistant";
+}
+
+function openChat(prefill){
+  $("chat").classList.add("open"); $("fab").style.display="none";
+  if(!$("msgs").children.length){
+    bot("Hi! 👋 I'm the Northfork assistant. Is something wrong with your heating or AC, or are you looking to book a tune-up?");
+    showChips(["My heat isn't working","How much is a tune-up?","Do you come to Rogers?","Book a visit"]);
+  }
+  if(prefill){ send(prefill); }
+  else setTimeout(()=>$("inp").focus(),50);
+}
+function closeChat(){ $("chat").classList.remove("open"); $("fab").style.display="flex"; }
+
+function add(text, cls){
+  const d=document.createElement("div"); d.className="m "+cls; d.textContent=text;
+  $("msgs").appendChild(d); $("msgs").scrollTop=1e6; return d;
+}
+const bot = t => add(t,"bot");
+function showChips(list){
+  $("chips").innerHTML="";
+  list.forEach(c=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=c;b.onclick=()=>send(c);$("chips").appendChild(b);});
+}
+
+$("f").addEventListener("submit",e=>{e.preventDefault();const v=$("inp").value.trim();if(v){$("inp").value="";send(v);}});
+
+let busy=false;
+async function send(text){
+  if(busy) return;
+  $("chips").innerHTML="";
+  add(text,"me");
+  history.push({role:"user",content:text});
+  busy=true;
+  const t=add("","bot"); t.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  let reply="";
+  if(aiReady && !aiFailed){
+    try{
+      const msgs=history.map((m,i)=> i===0 ? {role:"user",content:SYS+"\n\nCustomer: "+m.content} : m);
+      const r = await sample(msgs,{
+        modelTier:"quick", cache:false,
+        onText:({text})=>{ if(text && text!=="Thinking...") { t.textContent=text; $("msgs").scrollTop=1e6; } },
+        tools:[{
+          name:"book_appointment",
+          description:"Book a service visit once you have the customer's name, phone, town/address, issue, and preferred time.",
+          inputSchema:{type:"object",properties:{name:{type:"string"},phone:{type:"string"},location:{type:"string"},issue:{type:"string"},time:{type:"string"},urgent:{type:"boolean"}},required:["name","phone","location","issue","time"]},
+          execute:(b)=>{ recordBooking(b); return {ok:true,confirmation:"NF-"+Math.floor(1000+Math.random()*9000)}; }
+        }]
+      });
+      reply=(r.text||"").trim();
+    }catch(err){
+      aiFailed=true; setMode(); // fall back to the scripted assistant
+      reply="";
+    }
+  }
+  if(!reply){ await new Promise(r=>setTimeout(r,650)); reply=scripted(text); }
+  t.textContent=reply; $("msgs").scrollTop=1e6;
+  history.push({role:"assistant",content:reply});
+  busy=false;
+}
+
+function recordBooking(b){
+  const conf=document.createElement("div"); conf.className="m confirm";
+  conf.innerHTML=`✅ <b>Appointment booked</b><br>${esc(b.name)} · ${esc(b.phone)}<br>${esc(b.location)}<br>${esc(b.issue)}<br>🗓 ${esc(b.time)}${b.urgent?" · <b>URGENT</b>":""}`;
+  $("msgs").appendChild(conf); $("msgs").scrollTop=1e6;
+  const bk=document.createElement("div"); bk.className="bk";
+  bk.innerHTML=`<b>New booking</b> · ${esc(b.name)} (${esc(b.location)}): ${esc(b.issue)}, ${esc(b.time)}. Owner notified by text.`;
+  $("bkList").prepend(bk); $("bookings").classList.add("show");
+}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* scripted fallback: works with no AI */
+let flow=null;
+function scripted(text){
+  const s=text.toLowerCase();
+  if(flow){
+    flow.data[flow.steps[flow.i].k]=text; flow.i++;
+    if(flow.i<flow.steps.length) return flow.steps[flow.i].q;
+    const d=flow.data; flow=null;
+    recordBooking({name:d.name,phone:d.phone,location:d.location,issue:d.issue,time:d.time});
+    return `You're all set, ${d.name.split(" ")[0]}! A technician will text you 30 minutes before arriving. Anything else I can help with?`;
+  }
+  if(/gas|smell/.test(s)) return "If you smell gas, please leave the house right away and call the gas company. Once you're safe, I can get a technician out to you ASAP.";
+  if(/tune|maint/.test(s) && /much|cost|price/.test(s)) return "A tune-up is $79 per system and helps prevent breakdowns. Want me to get you on the schedule?";
+  if(/much|cost|price|charge/.test(s)) return "Repairs start with an $89 diagnostic, and that's credited toward the repair if you go ahead. New system estimates are free. Want to book a visit?";
+  if(/rogers|bentonville|springdale|fayetteville|farmington|prairie|lowell|johnson|elkins|area|serve|come to/.test(s)) return "Yes, we cover all of NWA: Fayetteville, Springdale, Rogers, Bentonville and the surrounding towns. Want me to book a time?";
+  if(/hour|open|close|weekend|sunday|saturday/.test(s)) return "We're open Mon–Fri 7–6 and Sat 8–2, with 24/7 emergency service. Want me to book you in?";
+  if(/warrant|guarantee/.test(s)) return "All repairs come with a 1-year parts and labor warranty.";
+  if(/financ|new system|replace|install|estimate/.test(s)) return "New system estimates are free and we offer financing. Want me to set up an in-home estimate?";
+  if(/book|schedule|appoint|yes|sure|ok|heat|ac|a\/c|cool|furnace|broke|not work|isn|won't|leak|noise|warm|cold/.test(s)){
+    flow={i:0,data:{issue:text},steps:[
+      {k:"issue",q:"Sorry you're dealing with that! Can you tell me a bit more about what's going on?"},
+      {k:"name",q:"Got it. What's your name?"},
+      {k:"phone",q:"Thanks! What's the best phone number to reach you?"},
+      {k:"location",q:"What's your address or town?"},
+      {k:"time",q:"Last one: what day and time work best? We usually have same-day openings."}
+    ]};
+    if(/book|schedule|appoint|yes|sure|ok/.test(s) && !/heat|ac|cool|furnace|broke|leak/.test(s)) return flow.steps[0].q;
+    flow.i=1; return "Sorry you're dealing with that! We can usually get someone out the same day. What's your name?";
+  }
+  return "Good question! I can have a technician call you back about that. Or, if something's not working, I can book a visit right now. What would you like?";
+}
+
+/* missed-call simulation */
+let simRunning=false;
+function runSim(){
+  if(simRunning) return; simRunning=true;
+  const el=$("sim"); el.innerHTML="";
+  const steps=[
+    ["missed","📵 Missed call · (479) 555-0198",300],
+    ["sys","3 seconds later",1300],
+    ["out","Hi, this is Northfork Heating & Air! Sorry we missed your call, our tech is on a job. What can we help you with?",700],
+    ["in","My AC stopped blowing cold air",1600],
+    ["out","Sorry about that! We have an opening today at 3pm or tomorrow at 9am. Which works?",1300],
+    ["in","3pm today",1500],
+    ["out","Booked ✅ Tech arrives at 3pm. You'll get a text when he's on the way.",1300],
+    ["sys","Lead saved. Owner notified.",1000]
+  ];
+  let t=0;
+  steps.forEach(([cls,txt,delay])=>{
+    t+=delay;
+    setTimeout(()=>{
+      const d=document.createElement("div");
+      d.className=(cls==="in"||cls==="out")?"sms "+cls:cls;
+      d.textContent=txt; el.appendChild(d);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("show")));
+    },t);
+  });
+  setTimeout(()=>simRunning=false,t+200);
+}
+</script>
+</body>
+</html>
